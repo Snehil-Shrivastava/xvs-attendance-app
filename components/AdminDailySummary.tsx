@@ -280,7 +280,7 @@ const AdminDailySummary = ({ onViewAttendance }: AdminDailySummaryProps) => {
   if (!shouldShow) return null;
 
   const expandedRecords = expanded ? categorized[expanded] : [];
-  console.log("expandedRecords", expandedRecords);
+  // console.log("expandedRecords", expandedRecords);
   const expandedLabel = expanded
     ? (CATEGORIES.find((c) => c.key === expanded)?.label ?? "")
     : "";
