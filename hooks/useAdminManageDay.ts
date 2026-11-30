@@ -319,20 +319,58 @@ export function useAdminManageDay({
     }
   };
 
+  // const deleteOvertime = async () => {
+  //   if (!effectiveUid || !remarkDate) return;
+
+  //   setSavingRemark(true);
+  //   try {
+  //     const dailyRef = doc(
+  //       db,
+  //       "daily_attendance",
+  //       `${remarkDate}_${effectiveUid}`,
+  //     );
+
+  //     await updateDoc(dailyRef, {
+  //       overtimeMinutes: deleteField(),
+  //     });
+
+  //     setIsOpen(false);
+  //   } catch (err) {
+  //     console.error("Failed to delete overtime:", err);
+  //   } finally {
+  //     setSavingRemark(false);
+  //   }
+  // };
+
   const deleteOvertime = async () => {
     if (!effectiveUid || !remarkDate) return;
-
     setSavingRemark(true);
     try {
+      const month = remarkDate.slice(0, 7);
       const dailyRef = doc(
         db,
         "daily_attendance",
         `${remarkDate}_${effectiveUid}`,
       );
 
-      await updateDoc(dailyRef, {
-        overtimeMinutes: deleteField(),
-      });
+      await updateDoc(dailyRef, { overtimeMinutes: deleteField() });
+
+      const userDoc = await getDoc(doc(db, "users", effectiveUid));
+      const u = userDoc.data() || {};
+      const targetEmployeeName = String(u.name || "Employee");
+      const shift: ShiftConfig = {
+        startTime: String(u?.shift?.startTime || DEFAULT_SHIFT.startTime),
+        monthlyGraceAllowance: Number(
+          u?.shift?.monthlyGraceAllowance ??
+            DEFAULT_SHIFT.monthlyGraceAllowance,
+        ),
+      };
+      await recomputeMonthlyAttendance(
+        effectiveUid,
+        month,
+        shift,
+        targetEmployeeName,
+      );
 
       setIsOpen(false);
     } catch (err) {
